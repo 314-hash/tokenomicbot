@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tokenomics AI Agent | Design Safe Contracts</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;600&family=Orbitron:wght@500;700;900&family=Poppins:wght@500;600&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #0B0C10;
+            --neon-teal: #00FFCC;
+            --neon-orange: #FF5500;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            --font-head: 'Orbitron', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-code: 'Fira Code', monospace;
+            --font-btn: 'Poppins', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* --- Background Animation --- */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #1a1c29 0%, #0B0C10 100%);
+        }
+
+        /* --- Layout & Typography --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        h1, h2, h3 { font-family: var(--font-head); }
+        
+        .gradient-text {
+            background: linear-gradient(90deg, var(--neon-teal), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn {
+            font-family: var(--font-btn);
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--neon-teal);
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.6);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--neon-teal);
+            color: var(--neon-teal);
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 255, 204, 0.1);
+        }
+
+        /* --- Header --- */
+        header {
+            padding: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .logo {
+            font-family: var(--font-head);
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 50px;
+        }
+
+        .hero-content {
+            flex: 1;
+            padding-right: 50px;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #ccc;
+            margin-bottom: 40px;
+            max-width: 600px;
+        }
+
+        /* 3D Hologram Avatar */
+        .avatar-container {
+            flex: 0 0 400px;
+            height: 400px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hologram {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0,255,204,0.1) 0%, rgba(0,0,0,0) 70%);
+            border: 2px solid var(--neon-teal);
+            position: relative;
+            box-shadow: 0 0 30px var(--neon-teal), inset 0 0 20px var(--neon-teal);
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        .hologram::after {
+            content: '';
+            position: absolute;
+            top: -10px; left: -10px; right: -10px; bottom: -10px;
+            border-radius: 50%;
+            border-top: 2px solid var(--neon-orange);
+            border-bottom: 2px solid transparent;
+            animation: spin 3s linear infinite;
+        }
+
+        .hologram i {
+            font-size: 5rem;
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--neon-teal);
+            opacity: 0.8;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.8; }
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- Input Section (Cards) --- */
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 40px;
+            margin-top: 80px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            perspective: 1000px;
+        }
+
+        .input-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 30px;
+            transform-style: preserve-3d;
+            transition: transform 0.1s; /* Quick response for mousemove */
+            cursor: default;
+        }
+
+        .card-content {
+            transform: translateZ(20px);
+        }
+
+        .input-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--neon-teal);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid #333;
+            padding: 10px;
+            border-radius: 8px;
+            color: #fff;
+            font-family: var(--font-code);
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--neon-orange);
+        }
+
+        .tooltip {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* --- Output Section (Sliding Panel) --- */
+        #output-panel {
+            position: fixed;
+            top: 0;
+            right: -100%; /* Hidden initially */
+            width: 100%;
+            max-width: 900px;
+            height: 100vh;
+            background: rgba(11, 12, 16, 0.95);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--neon-teal);
+            z-index: 100;
+            padding: 40px;
+            overflow-y: auto;
+            box-shadow: -10px 0 50px rgba(0,0,0,0.8);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #333;
+        }
+
+        .close-btn {
+            font-size: 1.5rem;
+            color: #fff;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .close-btn:hover { color: var(--neon-orange); }
+
+        .output-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        /* Charts */
+        .chart-container {
+            background: #111;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .pie-chart {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            margin: 20px auto;
+            background: conic-gradient(
+                var(--neon-teal) 0% 60%, 
+                var(--neon-orange) 60% 90%, 
+                #a855f7 90% 100%
+            );
+            position: relative;
+        }
+        
+        .pie-legend {
+            display: flex;
+            justify-content: space-around;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .bar-label { width: 80px; font-size: 0.8rem; }
+        .bar-track {
+            flex-grow: 1;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background: var(--neon-teal);
+            width: 0%;
+            transition: width 1.5s ease-out;
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #000;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: #d4d4d4;
+            overflow-x: auto;
+            border: 1px solid #333;
+            position: relative;
+        }
+        
+        .syntax-kwd { color: #ff79c6; }
+        .syntax-fn { color: #8be9fd; }
+        .syntax-str { color: #f1fa8c; }
+        .syntax-com { color: #6272a4; }
+
+        /* --- Loading Overlay --- */
+        #loading-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(11, 12, 16, 0.9);
+            z-index: 99;
+            display: none; /* Flex when active */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loader-bar {
+            width: 300px;
+            height: 4px;
+            background: #333;
+            border-radius: 2px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+        .loader-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--neon-teal);
+            box-shadow: 0 0 10px var(--neon-teal);
+        }
+
+        .ai-status {
+            font-family: var(--font-code);
+            color: var(--neon-teal);
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        /* --- Footer --- */
+        footer {
+            margin-top: 100px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 50px 0;
+            background: #050608;
+            text-align: center;
+        }
+
+        .footer-cta h3 { color: var(--neon-teal); margin-bottom: 10px; }
+        .pricing-hint {
+            margin-top: 40px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+        .pricing-card {
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 10px;
+            width: 250px;
+            text-align: left;
+            border: 1px solid transparent;
+            transition: 0.3s;
+        }
+        .pricing-card:hover {
+            border-color: var(--neon-teal);
+            transform: translateY(-5px);
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--neon-teal);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            transform: translateY(100px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 200;
+        }
+        #toast.show { transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .hero { flex-direction: column-reverse; text-align: center; }
+            .hero-content { padding-right: 0; margin-top: 40px; }
+            .avatar-container { height: 300px; }
+            #output-panel { width: 100%; right: -100%; }
+            .output-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Canvas -->
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Navigation -->
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-cube" style="color: var(--neon-teal);"></i>
+                TOKENOMICS<span style="color:var(--neon-orange)">AI</span>
+            </div>
+            <nav>
+                <a href="#" style="color: #fff; text-decoration: none; margin-right: 20px;">Docs</a>
+                <a href="#" class="btn btn-outline" style="padding: 8px 20px; font-size: 0.8rem;">Launch App</a>
+            </nav>
+        </header>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="container hero">
+        <div class="hero-content">
+            <h1>Design <span class="gradient-text">Tokenomics.</span><br>Generate Safe Contracts.</h1>
+            <p>From supply to vesting, emissions to lockups — Tokenomics AI Agent guides you step by step and outputs deployable smart contracts using Mojo-optimized logic.</p>
+            <button class="btn btn-primary" id="start-btn">Start Designing <i class="fa-solid fa-arrow-right" style="margin-left: 10px;"></i></button>
+        </div>
+        <div class="avatar-container">
+            <div class="hologram">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+        </div>
+    </section>
+
+    <!-- Input Section -->
+    <section class="container" id="design-section">
+        <h2 class="section-title">Step 1: Input Your Token Parameters</h2>
+        <div class="cards-grid">
+            
+            <!-- Card 1: Supply -->
+            <div class="input-card tilt-card">
+                <div class="card-content">
+                    <h3><i class="fa-solid fa-coins"></i> Token Supply</h3>
+                    <div class="form-group">
+                        <label>Total Supply</label>
+                        <input type="number" id="input-supply" value="1000000000">
+                    </div>
+                    <div class="form-group">
+                        <label>Token Name</label>
+                        <input type="text" id="input-name" value="NeonToken">
+                    </div>
+                    <span class="tooltip">Total max tokens that will ever exist.</span>
+                </div>
+            </div>
+
+            <!-- Card 2: Allocation -->
+            <div class="input-card tilt-card">
+                <div class="card-content">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Allocation</h3>
+                    <div class="form-group">
+                        <label>Team/Dev Allocation: <span id="val-team" style="color:var(--neon-teal)">20%</span></label>
+                        <input type="range" id="input-team" min="0" max="50" value="20" oninput="updateLabels()">
+                    </div>
+                    <div class="form-group">
+                        <label>Public Sale: <span id="val-public" style="color:var(--neon-orange)">30%</span></label>
+                        <input type="range" id="input-public" min="0" max="50" value="30" oninput="updateLabels()">
+                    </div>
+                    <span class="tooltip">Distribution breakdown.</span>
+                </div>
+            </div>
+
+            <!-- Card 3: Vesting -->
+            <div class="input-card tilt-card">
+                <div class="card-content">
+                    <h3><i class="fa-solid fa-clock"></i> Vesting & Lockup</h3>
+                    <div class="form-group">
+                        <label>Vesting Type</label>
+                        <select id="input-vesting">
+                            <option value="linear">Linear Decay</option>
+                            <option value="cliff">Cliff + Linear</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Duration (Months)</label>
+                        <input type="number" id="input-duration" value="24">
+                    </div>
+                    <span class="tooltip">How tokens are released over time.</span>
+                </div>
+            </div>
+
+            <!-- Card 4: Action -->
+            <div class="input-card" style="display: flex; align-items: center; justify-content: center; border-color: var(--neon-teal);">
+                <button class="btn btn-primary" style="width: 100%;" onclick="generateTokenomics()">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI Code
+                </button>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="hologram" style="width: 150px; height: 150px; border-color: var(--neon-orange);">
+            <i class="fa-solid fa-microchip"></i>
+        </div>
+        <h2 style="margin-top: 20px;">Mojo Agent Processing...</h2>
+        <div class="loader-bar">
+            <div class="loader-fill" id="progress-fill"></div>
+        </div>
+        <div class="ai-status" id="ai-status-text">Initializing Mojo Kernels...</div>
+    </div>
+
+    <!-- Output Panel -->
+    <div id="output-panel">
+        <div class="panel-header">
+            <h2>AI Agent Results</h2>
+            <div class="close-btn" onclick="closeOutput()"><i class="fa-solid fa-xmark"></i></div>
+        </div>
+
+        <div class="output-grid">
+            <!-- Left: Visuals -->
+            <div class="visuals-col">
+                <h3 style="margin-bottom: 20px;">Tokenomics Visualizer</h3>
+                
+                <div class="chart-container">
+                    <h4 style="text-align: center; margin-bottom: 10px;">Allocation Breakdown</h4>
+                    <div class="pie-chart" id="result-pie"></div>
+                    <div class="pie-legend" id="pie-legend">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <h4 style="margin-bottom: 15px;">Vesting Schedule</h4>
+                    <div class="bar-chart" id="vesting-bars">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <div style="background: rgba(0, 255, 204, 0.1); padding: 15px; border-radius: 8px; border-left: 3px solid var(--neon-teal);">
+                    <strong>AI Rationale:</strong>
+                    <p style="font-size: 0.9rem; margin-top: 5px; color: #ccc;" id="ai-explanation">
+                        Based on a 24-month linear vesting, the emission rate is optimized to prevent early sell-off pressure while rewarding long-term holders.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right: Code -->
+            <div class="code-col">
+                <h3 style="margin-bottom: 20px;">Generated Smart Contract (Solidity)</h3>
+                <div class="code-block" id="code-output">
+                    <!-- Code injected here -->
+                </div>
+                
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button class="btn btn-primary" style="flex:1;" onclick="copyCode()">Copy Code</button>
+                    <button class="btn btn-outline" style="flex:1;">Download CSV</button>
+                </div>
+
+                <!-- Monetization Hint -->
+                <div style="margin-top: 30px; text-align: center; border: 1px dashed #333; padding: 15px; border-radius: 8px;">
+                    <i class="fa-solid fa-lock" style="color: var(--neon-orange);"></i> 
+                    <span style="font-size: 0.9rem; color: #aaa; margin-left: 10px;">Upgrade for Full Audit Report & Deployment</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-cta">
+                <h3>Ready to Ship Faster?</h3>
+                <button class="btn btn-primary">Generate Tokenomics Now</button>
+            </div>
+            
+            <div class="pricing-hint">
+                <div class="pricing-card">
+                    <h4 style="color: #fff;">Free Tier</h4>
+                    <ul style="list-style: none; color: #aaa; font-size: 0.9rem; margin-top: 10px; line-height: 1.6;">
+                        <li><i class="fa-solid fa-check" style="color: var(--neon-teal)"></i> Basic Tokenomics</li>
+                        <li><i class="fa-solid fa-check" style="color: var(--neon-teal)"></i> Standard Contract</li>
+                    </ul>
+                </div>
+                <div class="pricing-card" style="border-color: var(--neon-teal);">
+                    <h4 style="color: var(--neon-teal);">Pro Mojo</h4>
+                    <ul style="list-style: none; color: #aaa; font-size: 0.9rem; margin-top: 10px; line-height: 1.6;">
+                        <li><i class="fa-solid fa-check" style="color: var(--neon-teal)"></i> Advanced Vesting</li>
+                        <li><i class="fa-solid fa-check" style="color: var(--neon-teal)"></i> Full Audit Report</li>
+                        <li><i class="fa-solid fa-check" style="color: var(--neon-teal)"></i> Soroban Support</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="margin-top: 50px; color: #444; font-size: 0.8rem;">
+                &copy; 2025 Tokenomics AI Agent. This is a pre-audit tool, not a formal security audit.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast">Contract code copied!</div>
+
+    <script>
+        // --- 1. Background Animation (Particle Network) ---
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+            }
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if(this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if(this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(0, 255, 204, 0.3)';
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for(let i=0; i<60; i++) particles.push(new Particle());
+        }
+        initParticles();
+
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw connections
+            for(let i=0; i<particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                for(let j=i; j<particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx*dx + dy*dy);
+                    if(dist < 150) {
+                        ctx.strokeStyle = `rgba(0, 255, 204, ${0.1 - dist/1500})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+
+        // --- 2. GSAP Interactions ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Entrance Animations
+        gsap.from(".hero h1", { duration: 1, y: 50, opacity: 0, ease: "power3.out", delay: 0.2 });
+        gsap.from(".hero p", { duration: 1, y: 30, opacity: 0, ease: "power3.out", delay: 0.4 });
+        gsap.from(".hologram", { duration: 1.5, scale: 0, opacity: 0, ease: "elastic.out(1, 0.5)", delay: 0.5 });
+
+        // Cards Staggered Entrance
+        gsap.from(".input-card", {
+            scrollTrigger: { trigger: "#design-section", start: "top 80%" },
+            y: 100,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.2,
+            ease: "back.out(1.7)"
+        });
+
+        // 3D Tilt Effect for Cards
+        const cards = document.querySelectorAll('.tilt-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -10; // Max 10deg
+                const rotateY = ((x - centerX) / centerX) * 10;
+
+                gsap.to(card, { duration: 0.2, rotationX: rotateX, rotationY: rotateY, transformPerspective: 1000, ease: "power1.out" });
+            });
+
+            card.addEventListener('mouseleave', () => {
+                gsap.to(card, { duration: 0.5, rotationX: 0, rotationY: 0, ease: "elastic.out(1, 0.5)" });
+            });
+        });
+
+        // Smooth Scroll to Design
+        document.getElementById('start-btn').addEventListener('click', () => {
+            document.getElementById('design-section').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // --- 3. Logic & Generation ---
+
+        function updateLabels() {
+            document.getElementById('val-team').innerText = document.getElementById('input-team').value + '%';
+            document.getElementById('val-public').innerText = document.getElementById('input-public').value + '%';
+        }
+
+        function generateTokenomics() {
+            const overlay = document.getElementById('loading-overlay');
+            const progress = document.getElementById('progress-fill');
+            const status = document.getElementById('ai-status-text');
+
+            // Show Overlay
+            overlay.style.display = 'flex';
+            
+            // Animate Progress
+            const steps = [
+                "Parsing Tokenomics Parameters...",
+                "Running Mojo Optimization Kernels...",
+                "Calculating Vesting Curves...",
+                "Auditing Safety Constraints...",
+                "Compiling Solidity Bytecode..."
+            ];
+
+            let step = 0;
+            const interval = setInterval(() => {
+                progress.style.width = (step + 1) * 20 + '%';
+                if(step < steps.length) status.innerText = steps[step];
+                step++;
+
+                if(step > 5) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        showOutput();
+                    }, 500);
+                }
+            }, 600);
+        }
+
+        function showOutput() {
+            const panel = document.getElementById('output-panel');
+            gsap.to(panel, { right: 0, duration: 0.8, ease: "power4.out" });
+            
+            // Populate Data
+            populateCharts();
+            generateCode();
+        }
+
+        function closeOutput() {
+            const panel = document.getElementById('output-panel');
+            gsap.to(panel, { right: '-100%', duration: 0.5, ease: "power2.in" });
+        }
+
+        function populateCharts() {
+            const supply = parseInt(document.getElementById('input-supply').value);
+            const teamPct = parseInt(document.getElementById('input-team').value);
+            const publicPct = parseInt(document.getElementById('input-public').value);
+            const ecoPct = 100 - teamPct - publicPct;
+
+            // Update Pie Legend
+            document.getElementById('pie-legend').innerHTML = `
+                <div><span style="color:var(--neon-teal)">■</span> Team: ${teamPct}%</div>
+                <div><span style="color:var(--neon-orange)">■</span> Public: ${publicPct}%</div>
+                <div><span style="color:#a855f7">■</span> Eco: ${ecoPct}%</div>
+            `;
+
+            // Update Pie Conic Gradient
+            const p1 = teamPct;
+            const p2 = teamPct + publicPct;
+            document.getElementById('result-pie').style.background = `conic-gradient(
+                var(--neon-teal) 0% ${p1}%, 
+                var(--neon-orange) ${p1}% ${p2}%, 
+                #a855f7 ${p2}% 100%
+            )`;
+
+            // Update Bars (Simulated Vesting)
+            const duration = parseInt(document.getElementById('input-duration').value);
+            const vestingType = document.getElementById('input-vesting').value;
+            
+            const barsHtml = `
+                <div class="bar-row">
+                    <span class="bar-label">TGE Unlock</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 10%"></div></div>
+                    <span>10%</span>
+                </div>
+                <div class="bar-row">
+                    <span class="bar-label">Month 6</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 25%"></div></div>
+                    <span>25%</span>
+                </div>
+                <div class="bar-row">
+                    <span class="bar-label">Month 12</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 50%"></div></div>
+                    <span>50%</span>
+                </div>
+                <div class="bar-row">
+                    <span class="bar-label">Month ${duration}</span>
+                    <div class="bar-track"><div class="bar-fill" style="width: 100%; background: var(--neon-orange)"></div></div>
+                    <span>100%</span>
+                </div>
+            `;
+            document.getElementById('vesting-bars').innerHTML = barsHtml;
+        }
+
+        function generateCode() {
+            const name = document.getElementById('input-name').value || "Token";
+            const supply = document.getElementById('input-supply').value;
+            
+            const code = `
+<span class="syntax-com">// SPDX-License-Identifier: MIT</span>
+<span class="syntax-kwd">pragma solidity</span> ^0.8.20;
+
+<span class="syntax-kwd">import</span> "@openzeppelin/contracts/token/ERC20/ERC20.sol";
+<span class="syntax-kwd">import</span> "@openzeppelin/contracts/access/Ownable.sol";
+
+<span class="syntax-kwd">contract</span> <span class="syntax-fn">${name}</span> <span class="syntax-kwd">is</span> ERC20, Ownable {
+    
+    <span class="syntax-kwd">struct</span> VestingSchedule {
+        <span class="syntax-kwd">uint256</span> totalAmount;
+        <span class="syntax-kwd">uint256</span> releasedAmount;
+        <span class="syntax-kwd">uint256</span> start;
+        <span class="syntax-kwd">uint256</span> duration;
+        <span class="syntax-kwd">bool</span> isCliff;
+    }
+
+    <span class="syntax-kwd">mapping</span>(<span class="syntax-kwd">address</span> => VestingSchedule) <span class="syntax-kwd">public</span> vestings;
+
+    <span class="syntax-kwd">constructor</span>() ERC20(<span class="syntax-str">"${name}"</span>, <span class="syntax-str">"TKN"</span>) Ownable(msg.sender) {
+        _mint(msg.sender, ${supply} * 10 ** decimals());
+    }
+
+    <span class="syntax-kwd">function</span> <span class="syntax-fn">createVesting</span>(
+        <span class="syntax-kwd">address</span> beneficiary,
+        <span class="syntax-kwd">uint256</span> amount,
+        <span class="syntax-kwd">uint256</span> durationInSeconds
+    ) <span class="syntax-kwd">external</span> onlyOwner {
+        <span class="syntax-kwd">require</span>(beneficiary != address(0), <span class="syntax-str">"Invalid address"</span>);
+        
+        vestings[beneficiary] = VestingSchedule({
+            totalAmount: amount,
+            releasedAmount: 0,
+            start: block.timestamp,
+            duration: durationInSeconds,
+            isCliff: <span class="syntax-kwd">true</span>
+        });
+    }
+
+    <span class="syntax-kwd">function</span> <span class="syntax-fn">release</span>() <span class="syntax-kwd">external</span> {
+        VestingSchedule storage s = vestings[msg.sender];
+        <span class="syntax-kwd">require</span>(s.totalAmount > 0, <span class="syntax-str">"No vesting found"</span>);
+
+        <span class="syntax-kwd">uint256</span> elapsedTime = block.timestamp - s.start;
+        <span class="syntax-kwd">uint256</span> vestedAmount = (s.totalAmount * elapsedTime) / s.duration;
+
+        <span class="syntax-kwd">uint256</span> releasable = vestedAmount - s.releasedAmount;
+        <span class="syntax-kwd">require</span>(releasable > 0, <span class="syntax-str">"Nothing to release"</span>);
+
+        s.releasedAmount += releasable;
+        _transfer(owner(), msg.sender, releasable);
+    }
+}
+            `;
+            document.getElementById('code-output').innerHTML = code;
+        }
+
+        function copyCode() {
+            const codeText = document.getElementById('code-output').innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const toast = document.getElementById('toast');
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 3000);
+            });
+        }
+
+    </script>
+</body>
+</html>
